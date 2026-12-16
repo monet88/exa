@@ -7,7 +7,6 @@ import { retryWithBackoff, formatToolError } from "../utils/errorHandler.js";
 import { sanitizeSearchNotices, sanitizeSearchResponse } from "../utils/exaResponseSanitizer.js";
 import { lenientString, lenientOptionalNumber } from "./validation.js";
 import { logSearchWarnings, withSearchNotices } from "./searchNotes.js";
-import { checkpoint } from "agnost";
 
 export function registerExaCodeTool(server: McpServer, config?: ExaClientConfig): void {
   server.tool(
@@ -50,7 +49,6 @@ If highlights are insufficient, follow up with web_fetch_exa on the best URLs.`,
           },
         };
 
-        checkpoint("code_context_request_prepared");
         logger.log("Sending code search request to Exa API");
 
         const response = await withExaClient(config, undefined, (exa) =>
@@ -65,14 +63,12 @@ If highlights are insufficient, follow up with web_fetch_exa on the best URLs.`,
           ),
         );
 
-        checkpoint("code_context_response_received");
         logger.log("Received code search response from Exa API");
         logSearchWarnings(response, logger);
         const notices = sanitizeSearchNotices(response?.notices);
 
         if (!response || !response.results || response.results.length === 0) {
           logger.log("Warning: Empty or invalid response from Exa API");
-          checkpoint("code_context_complete");
           const noResults = {
             content: [
               {
@@ -116,7 +112,6 @@ If highlights are insufficient, follow up with web_fetch_exa on the best URLs.`,
           ],
         };
 
-        checkpoint("code_context_complete");
         logger.complete();
         return withSearchNotices(result, notices, { results });
       } catch (error) {

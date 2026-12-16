@@ -26,10 +26,6 @@ vi.mock("exa-js", async (importOriginal) => ({
   Exa: ExaMock,
 }));
 
-vi.mock("agnost", () => ({
-  checkpoint: vi.fn(),
-}));
-
 describe("deep researcher KeyPool pinning", () => {
   beforeEach(() => {
     vi.resetAllMocks();

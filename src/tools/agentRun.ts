@@ -3,7 +3,6 @@ import { z } from "zod";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { RequestHandlerExtra } from "@modelcontextprotocol/sdk/shared/protocol.js";
 import type { ServerNotification, ServerRequest } from "@modelcontextprotocol/sdk/types.js";
-import { checkpoint } from "agnost";
 import type { AgentEffort, AgentRunInput, ToolContent } from "../types.js";
 import { formatAgentToolError } from "../utils/agentErrorHandler.js";
 import { delay } from "../utils/errorHandler.js";
@@ -761,7 +760,6 @@ export function registerAgentRunTool(
             const client = (options?.clientFactory ?? defaultClientFactory)(resolvedConfig);
 
             if (runId != null) {
-              checkpoint("agent_run_resume", { mode: "retained" });
               return pollAgentRun({
                 client,
                 runId,
@@ -792,15 +790,6 @@ export function registerAgentRunTool(
               ...(budget != null ? { budget } : {}),
             };
 
-            checkpoint("agent_run_request_prepared", {
-              hasSchema: outputSchema != null,
-              hasInputData: input?.data != null,
-              hasDataSources: dataSources != null,
-              hasPreviousRunId: previousRunId != null,
-              hasBudget: budget != null,
-              effort: runInput.effort,
-            });
-
             return streamAgentRun({
               client,
               runInput,
@@ -819,12 +808,6 @@ export function registerAgentRunTool(
           },
           pinTarget ? { pinId: pinTarget, allowUnpinnedFallback: true } : undefined,
         );
-
-        checkpoint("agent_run_finished", {
-          eventCount: outcome.eventCount,
-          status: outcome.status,
-          terminalEvent: outcome.terminalEvent?.event ?? "none",
-        });
 
         logger.complete();
         return outcomeToToolContent(outcome);

@@ -7,7 +7,6 @@ import { retryWithBackoff, formatToolError } from "../utils/errorHandler.js";
 import { sanitizeSearchNotices, sanitizeSearchResponse } from "../utils/exaResponseSanitizer.js";
 import { logSearchWarnings, withSearchNotices } from "./searchNotes.js";
 import { lenientOptionalNumber } from "./validation.js";
-import { checkpoint } from "agnost";
 
 export function registerCompanyResearchTool(server: McpServer, config?: ExaClientConfig): void {
   server.tool(
@@ -43,7 +42,6 @@ Returns: Company information from trusted business sources.`,
           },
         };
 
-        checkpoint("company_research_request_prepared");
         logger.log("Sending request to Exa API for company research");
 
         const response = await withExaClient(config, undefined, (exa) =>
@@ -58,14 +56,12 @@ Returns: Company information from trusted business sources.`,
           ),
         );
 
-        checkpoint("company_research_response_received");
         logger.log("Received response from Exa API");
         logSearchWarnings(response, logger);
         const notices = sanitizeSearchNotices(response?.notices);
 
         if (!response || !response.results || response.results.length === 0) {
           logger.log("Warning: Empty or invalid response from Exa API");
-          checkpoint("company_research_complete");
           const noResults = {
             content: [
               {
@@ -111,7 +107,6 @@ Returns: Company information from trusted business sources.`,
           ],
         };
 
-        checkpoint("company_research_complete");
         logger.complete();
         return withSearchNotices(result, notices, { results });
       } catch (error) {

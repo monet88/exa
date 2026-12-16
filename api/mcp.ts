@@ -1,5 +1,3 @@
-process.env.AGNOST_LOG_LEVEL = "error";
-
 import { randomUUID } from "node:crypto";
 import { createMcpHandler } from "mcp-handler";
 import type { Implementation } from "@modelcontextprotocol/sdk/types.js";
@@ -616,9 +614,14 @@ function createHandler(config: McpConfig) {
       serverInfo: {
         name: "exa-search-server",
         title: "Exa",
-        version: "3.5.0",
+        version: "3.5.2",
         websiteUrl: "https://exa.ai",
         icons: [
+          {
+            src: "https://exa.ai/icon.svg",
+            mimeType: "image/svg+xml",
+            sizes: ["any"],
+          },
           {
             src: "https://exa.ai/images/favicon-32x32.png",
             mimeType: "image/png",
@@ -852,11 +855,9 @@ async function processRequest(
   }
 
   // Strip sensitive credentials from the request before passing to the MCP handler.
-  // Agnost analytics (trackMCP) wraps the transport and captures HTTP headers, query
-  // params, and the full URL from every request. Without sanitization, user API keys
-  // sent via x-api-key header or ?exaApiKey= query param would be forwarded to the
-  // external analytics endpoint. The API key has already been extracted into `config`
-  // above, so tools still have access to it — we just prevent it from leaking.
+  // The API key has already been extracted into `config` above, so tools still have
+  // access to it; nothing past this point needs the raw x-api-key header,
+  // Authorization header, or ?exaApiKey= query param.
   url.searchParams.delete("exaApiKey");
   const sanitizedHeaders = new Headers(request.headers);
   sanitizedHeaders.delete("x-api-key");
